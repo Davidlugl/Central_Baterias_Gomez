@@ -14,8 +14,8 @@ document.addEventListener('DOMContentLoaded', () => {
         setMenuOpen(!mainNav.classList.contains('open'));
     });
 
-    // Smooth scrolling for navigation links
-    document.querySelectorAll('nav a').forEach(anchor => {
+    // Smooth scrolling for links to sections of this page
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
         anchor.addEventListener('click', function (e) {
             e.preventDefault();
             setMenuOpen(false);
@@ -27,86 +27,40 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // Product filtering by category
-    const categoryFilter = document.getElementById('category-filter');
-    const productList = document.getElementById('product-list');
-    const productItems = productList.querySelectorAll('.product-item');
+    const filterButtons = document.querySelectorAll('.chip');
+    const productItems = document.querySelectorAll('.product-item');
 
-    // The filter is optional: it is currently commented out in the HTML
-    if (categoryFilter) {
-        categoryFilter.addEventListener('change', function() {
-            const selectedCategory = this.value;
+    filterButtons.forEach(button => {
+        button.addEventListener('click', () => {
+            const selectedCategory = button.dataset.filter;
+
+            filterButtons.forEach(other => {
+                other.classList.toggle('selected', other === button);
+                other.setAttribute('aria-pressed', other === button);
+            });
 
             productItems.forEach(item => {
-                const productCategory = item.dataset.category;
-                if (selectedCategory === 'todos' || productCategory === selectedCategory) {
-                    item.style.display = 'flex'; // Show the item
-                } else {
-                    item.style.display = 'none'; // Hide the item
-                }
+                item.hidden = selectedCategory !== 'todos' && item.dataset.category !== selectedCategory;
             });
         });
-    }
-
-    // Basic Add to Cart functionality (console log for demonstration)
-    const addToCartButtons = document.querySelectorAll('.add-to-cart-btn');
-    const cartCountSpan = document.getElementById('cart-count');
-    let cartItemCount = 0;
-
-    addToCartButtons.forEach(button => {
-        button.addEventListener('click', () => {
-            const productName = button.dataset.productName;
-            cartItemCount++;
-            cartCountSpan.textContent = cartItemCount;
-            console.log(`Producto añadido al carrito: ${productName}. Total en carrito: ${cartItemCount}`);
-            alert(`"${productName}" ha sido añadido al carrito (simulado).`); // Simple feedback
-        });
     });
 
-    // Optional: Highlight current section in navigation (more complex, but good for UX)
-    const sections = document.querySelectorAll('main section');
-    const navLinks = document.querySelectorAll('nav ul li a');
+    // Highlight current section in navigation
+    const navLinks = document.querySelectorAll('nav a');
+    const sections = [...document.querySelectorAll('main section')];
 
-    const observerOptions = {
-        root: null,
-        rootMargin: '-50% 0px -50% 0px', // Section crossing the middle of the screen
-        threshold: 0 // Works for sections taller than the screen too
-    };
+    function highlightCurrentSection() {
+        const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+        // The last section that has reached the top part of the screen
+        const current = atBottom
+            ? sections[sections.length - 1]
+            : sections.filter(section => section.getBoundingClientRect().top <= 200).pop() || sections[0];
 
-    const sectionObserver = new IntersectionObserver((entries, observer) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                navLinks.forEach(link => {
-                    link.classList.remove('active');
-                    if (link.getAttribute('href').substring(1) === entry.target.id) {
-                        link.classList.add('active');
-                    }
-                });
-            }
-        });
-    }, observerOptions);
-
-    sections.forEach(section => {
-        sectionObserver.observe(section);
-    });
-
-    // Simple form submission (prevents default and logs data)
-    const contactForm = document.querySelector('.contact-form form');
-    if (contactForm) {
-        contactForm.addEventListener('submit', function(e) {
-            e.preventDefault(); // Prevent actual form submission
-
-            const name = this.querySelector('input[type="text"]').value;
-            const email = this.querySelector('input[type="email"]').value;
-            const message = this.querySelector('textarea').value;
-
-            console.log('Formulario de contacto enviado:');
-            console.log(`Nombre: ${name}`);
-            console.log(`Email: ${email}`);
-            console.log(`Mensaje: ${message}`);
-
-            alert('¡Gracias por tu mensaje! Nos pondremos en contacto contigo pronto.');
-            this.reset(); // Clear the form
+        navLinks.forEach(link => {
+            link.classList.toggle('active', link.getAttribute('href') === '#' + current.id);
         });
     }
 
+    window.addEventListener('scroll', highlightCurrentSection, { passive: true });
+    highlightCurrentSection();
 });
