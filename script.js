@@ -15,18 +15,21 @@ document.addEventListener('DOMContentLoaded', () => {
     const productList = document.getElementById('product-list');
     const productItems = productList.querySelectorAll('.product-item');
 
-    categoryFilter.addEventListener('change', function() {
-        const selectedCategory = this.value;
+    // The filter is optional: it is currently commented out in the HTML
+    if (categoryFilter) {
+        categoryFilter.addEventListener('change', function() {
+            const selectedCategory = this.value;
 
-        productItems.forEach(item => {
-            const productCategory = item.dataset.category;
-            if (selectedCategory === 'todos' || productCategory === selectedCategory) {
-                item.style.display = 'flex'; // Show the item
-            } else {
-                item.style.display = 'none'; // Hide the item
-            }
+            productItems.forEach(item => {
+                const productCategory = item.dataset.category;
+                if (selectedCategory === 'todos' || productCategory === selectedCategory) {
+                    item.style.display = 'flex'; // Show the item
+                } else {
+                    item.style.display = 'none'; // Hide the item
+                }
+            });
         });
-    });
+    }
 
     // Basic Add to Cart functionality (console log for demonstration)
     const addToCartButtons = document.querySelectorAll('.add-to-cart-btn');
@@ -49,8 +52,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const observerOptions = {
         root: null,
-        rootMargin: '0px',
-        threshold: 0.5 // Trigger when 50% of the section is visible
+        rootMargin: '-50% 0px -50% 0px', // Section crossing the middle of the screen
+        threshold: 0 // Works for sections taller than the screen too
     };
 
     const sectionObserver = new IntersectionObserver((entries, observer) => {
