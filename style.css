@@ -409,6 +409,11 @@ header nav ul li a.active {
     margin-top: 30px;
 }
 
+/* Mapa */
+.map-container iframe {
+    max-width: 100%;
+}
+
 /* Contacto */
 .contact-info {
     text-align: center;
