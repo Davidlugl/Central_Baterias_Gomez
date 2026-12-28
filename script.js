@@ -1,8 +1,24 @@
 document.addEventListener('DOMContentLoaded', () => {
+    // Mobile menu button
+    const menuToggle = document.querySelector('.menu-toggle');
+    const mainNav = document.getElementById('menu-principal');
+
+    function setMenuOpen(open) {
+        mainNav.classList.toggle('open', open);
+        menuToggle.setAttribute('aria-expanded', open);
+        menuToggle.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
+        menuToggle.querySelector('i').className = open ? 'fas fa-times' : 'fas fa-bars';
+    }
+
+    menuToggle.addEventListener('click', () => {
+        setMenuOpen(!mainNav.classList.contains('open'));
+    });
+
     // Smooth scrolling for navigation links
     document.querySelectorAll('nav a').forEach(anchor => {
         anchor.addEventListener('click', function (e) {
             e.preventDefault();
+            setMenuOpen(false);
 
             document.querySelector(this.getAttribute('href')).scrollIntoView({
                 behavior: 'smooth'

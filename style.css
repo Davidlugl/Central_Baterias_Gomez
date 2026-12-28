@@ -142,6 +142,17 @@ header nav ul li a.active {
     border-bottom: 2px solid var(--primary-color);
 }
 
+.menu-toggle {
+    display: none; /* Solo se muestra en celulares */
+    background: none;
+    border: none;
+    color: var(--text-light);
+    font-size: 1.8em;
+    width: 48px;
+    height: 48px;
+    cursor: pointer;
+}
+
 .cart-icon {
     position: relative;
     font-size: 1.8em;
@@ -514,18 +525,30 @@ footer p {
 
 /* Media Queries para Responsividad */
 @media (max-width: 768px) {
-    .header-content {
-        flex-direction: column;
+    .menu-toggle {
+        display: block;
+    }
+
+    header nav {
+        display: none;
+        position: absolute; /* Se abre encima de la página, sin empujarla */
+        top: 100%;
+        left: 0;
+        right: 0;
+        max-height: calc(100vh - 110px);
+        overflow-y: auto;
+        background-color: var(--secondary-color);
+        border-bottom: 5px solid var(--primary-color);
         text-align: center;
     }
 
-    .logo {
-        margin-bottom: 15px;
+    header nav.open {
+        display: block;
     }
 
     header nav ul {
         flex-direction: column;
-        margin-top: 15px;
+        padding: 10px 0;
     }
 
     header nav ul li {
